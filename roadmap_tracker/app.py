@@ -81,6 +81,7 @@ def main() -> None:
             if st.form_submit_button("Log"):
                 tracker.log_time(track, float(hours), today, note)
                 st.success(f"Logged {hours}h to {track}")
+                st.rerun()
 
         st.subheader("Log German study")
         with st.form("log_german"):
@@ -89,6 +90,7 @@ def main() -> None:
             if st.form_submit_button("Log German"):
                 tracker.log_german(int(minutes), activity, today)
                 st.success(f"Logged {minutes} min")
+                st.rerun()
 
     with tabs[1]:
         items = reminders(tracker, today)
