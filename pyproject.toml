@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roadmap-tracker"
+version = "0.1.0"
+description = "Task, job and roadmap tracker with reports, reminders and progress measurement"
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0",
+    "pandas>=2.0",
+    "streamlit>=1.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5", "openpyxl>=3.1"]
+
+[project.scripts]
+roadmap = "roadmap_tracker.cli:main"
+
+[tool.setuptools]
+packages = ["roadmap_tracker"]
+
+[tool.setuptools.package-data]
+roadmap_tracker = []
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
