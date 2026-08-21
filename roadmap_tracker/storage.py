@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import pathlib
 import sqlite3
+import threading
 from collections.abc import Iterable
 from typing import Any
 
@@ -107,11 +108,25 @@ class Tracker:
         if str(self.db_path) != ":memory:":
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.plan = plan or load_plan()
-        self.conn = sqlite3.connect(str(self.db_path))
-        self.conn.row_factory = sqlite3.Row
-        self.conn.executescript(SCHEMA)
-        self.conn.commit()
+        self._local = threading.local()
         self.seed()
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        """Connection owned by the calling thread.
+
+        SQLite connections cannot be shared across threads, and a long-lived tracker is reused from
+        several of them (Streamlit runs every rerun on a fresh script thread), so each thread lazily
+        opens and keeps its own connection to the same database file.
+        """
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = sqlite3.connect(str(self.db_path))
+            conn.row_factory = sqlite3.Row
+            conn.executescript(SCHEMA)
+            conn.commit()
+            self._local.conn = conn
+        return conn
 
     # -- setup ---------------------------------------------------------
     def seed(self) -> None:
@@ -150,7 +165,10 @@ class Tracker:
         self.conn.commit()
 
     def close(self) -> None:
-        self.conn.close()
+        conn = getattr(self._local, "conn", None)
+        if conn is not None:
+            conn.close()
+            self._local.conn = None
 
     def __enter__(self) -> Tracker:
         return self

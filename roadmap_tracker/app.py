@@ -67,7 +67,9 @@ def main() -> None:
                 )
                 notes = st.text_area("Notes", row["notes"] or "", key=f"n{number}{row['track']}")
                 if st.button("Save", key=f"b{number}{row['track']}"):
-                    tracker.update_task(int(number), row["track"], status, progress, notes)
+                    # "Done" always means 100%, matching the CLI, whatever the slider still shows.
+                    saved_progress = None if status == "Done" else progress
+                    tracker.update_task(int(number), row["track"], status, saved_progress, notes)
                     st.success("Saved")
                     st.rerun()
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import threading
 
 import pytest
 
@@ -47,6 +48,26 @@ def test_progress_derives_status(tracker: Tracker):
         tracker.update_task(2, "project", status="Finished")
     with pytest.raises(KeyError):
         tracker.update_task(99, "project", status="Done")
+
+
+def test_tracker_is_usable_from_several_threads(tracker: Tracker):
+    errors: list[BaseException] = []
+
+    def worker(week: int) -> None:
+        try:
+            tracker.update_task(week, "technical", status="Done")
+            metrics.week_progress(tracker, week)
+        except BaseException as exc:  # noqa: BLE001 - surfaced through `errors`
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(week,)) for week in range(1, 6)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert errors == []
+    assert all(tracker.tasks(week=week, track="technical")[0]["status"] == "Done" for week in range(1, 6))
 
 
 def test_week_progress_and_application_rate(tracker: Tracker):
