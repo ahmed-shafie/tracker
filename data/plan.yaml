@@ -1,0 +1,487 @@
+title: Data Platform Career Plan + Tracking + German Track
+objective: 'Primary: Senior Data Platform Engineer | Secondary: Senior Data Engineer | Long-term: Data
+  Platform Architect'
+kpis:
+  Start Date: '2026-08-24'
+  Duration: 24 Weeks
+  Hours / Week: '20'
+  Country Focus: Germany 70% | Netherlands 20% | Other EU 10%
+  Weekly Mix: Technical 50% | Assessments 20% | Applications 15% | German 15%
+  Main Project: Enterprise Banking Data Platform
+weekly_hours_by_track:
+  Technical Build: 10.0
+  Assessment/Interview: 4.0
+  Applications: 3.0
+  German: 3.0
+phases:
+- phase: 1
+  weeks: Weeks 1-4
+  focus: Foundation
+  technical_scope: Python, SQL, Git, pytest, OOP basics, logging, JSON
+  deliverable: Transaction generator + validator + tests + logs
+  application_focus: 3 targeted jobs/week
+  german_focus: A1 daily 25-30 min
+- phase: 2
+  weeks: Weeks 5-8
+  focus: Lake Foundation
+  technical_scope: AWS S3, IAM basics, Parquet, Glue, Athena, Iceberg
+  deliverable: S3 raw/validated/rejected/curated + Iceberg table
+  application_focus: 3-5 targeted jobs/week
+  german_focus: A1->A2 work vocabulary
+- phase: 3
+  weeks: Weeks 9-12
+  focus: Data Processing
+  technical_scope: PySpark, Spark SQL, optimization, Structured Streaming
+  deliverable: Spark batch + streaming to Iceberg
+  application_focus: 5 targeted jobs/week
+  german_focus: Short speaking practice
+- phase: 4
+  weeks: Weeks 13-16
+  focus: Platform Build
+  technical_scope: Databricks, Kafka, Airflow, dbt, Data Modeling
+  deliverable: Bronze/Silver/Gold + Kafka + DAG + marts
+  application_focus: 5-6 targeted jobs/week
+  german_focus: Interview German basics
+- phase: 5
+  weeks: Weeks 17-20
+  focus: Platform Ops
+  technical_scope: Terraform, CI/CD, IAM, Observability, Docker, K8s basics
+  deliverable: Reusable IaC + GitHub Actions + monitoring
+  application_focus: 6-8 targeted jobs/week
+  german_focus: A2 reinforcement
+- phase: 6
+  weeks: Weeks 21-24
+  focus: Conversion
+  technical_scope: System design, architecture, mock interviews, project demo
+  deliverable: HLD + ADRs + 5-minute demo
+  application_focus: 8-10 targeted jobs/week
+  german_focus: Recruiter/interview German basics
+weeks:
+- week: 1
+  start: '2026-08-24'
+  end: '2026-08-30'
+  technical_focus: Python + SQL foundations
+  project_task: Create transaction generator v1
+  assessment_task: Mock SQL set 1
+  application_target: 3
+  german_task: A1 daily study
+  german_goal: A1 review
+  german_daily: 25-30 min/day basics
+  german_output: Introduce yourself in German
+  hours: 20.0
+  definition_of_done: Generator works and basic SQL solved
+  goal: Confidence in basic coding
+- week: 2
+  start: '2026-08-31'
+  end: '2026-09-06'
+  technical_focus: Functions + OOP basics
+  project_task: Validator class + fee calculation
+  assessment_task: Mock Python set 1
+  application_target: 3
+  german_task: German self-introduction
+  german_goal: Job vocabulary
+  german_daily: 5 work words/day
+  german_output: Write 10 role-related sentences
+  hours: 20.0
+  definition_of_done: Reusable functions/classes
+  goal: Write small clean code
+- week: 3
+  start: '2026-09-07'
+  end: '2026-09-13'
+  technical_focus: Exceptions + Logging
+  project_task: Valid/invalid output + logs
+  assessment_task: Timed SQL mock
+  application_target: 3
+  german_task: Job vocabulary set 1
+  german_goal: Grammar basics
+  german_daily: Present tense + sentence order
+  german_output: Short self-summary
+  hours: 20.0
+  definition_of_done: Errors handled cleanly
+  goal: Reliability mindset
+- week: 4
+  start: '2026-09-14'
+  end: '2026-09-20'
+  technical_focus: pytest + modules + Git
+  project_task: Test suite + clean repo structure
+  assessment_task: Timed Python mock
+  application_target: 3
+  german_task: A1 review
+  german_goal: A1 consolidation
+  german_daily: Review and listen
+  german_output: 1-minute self intro
+  hours: 20.0
+  definition_of_done: Tests pass from project root
+  goal: Assessment-safe foundation
+- week: 5
+  start: '2026-09-21'
+  end: '2026-09-27'
+  technical_focus: S3 + IAM
+  project_task: Create raw/validated/rejected layout design
+  assessment_task: Mock DE scenario 1
+  application_target: 4
+  german_task: A2 grammar basics
+  german_goal: A2 start
+  german_daily: Daily mini lessons
+  german_output: Describe your job history simply
+  hours: 20.0
+  definition_of_done: Clear S3 zone design
+  goal: AWS start
+- week: 6
+  start: '2026-09-28'
+  end: '2026-10-04'
+  technical_focus: Parquet + Glue + Athena
+  project_task: Convert data to Parquet + query design
+  assessment_task: Timed SQL mock
+  application_target: 4
+  german_task: Work phrases set 1
+  german_goal: Work phrases
+  german_daily: Interview and recruiter phrases
+  german_output: Short recruiter message
+  hours: 20.0
+  definition_of_done: Parquet rationale understood
+  goal: Lakehouse basics
+- week: 7
+  start: '2026-10-05'
+  end: '2026-10-11'
+  technical_focus: Iceberg basics
+  project_task: Create Iceberg table and snapshots
+  assessment_task: Mock Spark concepts
+  application_target: 4
+  german_task: Reading job posts in German
+  german_goal: Reading practice
+  german_daily: Read 2 job ads/week
+  german_output: Extract 10 useful terms
+  hours: 20.0
+  definition_of_done: Time travel explained
+  goal: Modern table format
+- week: 8
+  start: '2026-10-12'
+  end: '2026-10-18'
+  technical_focus: Iceberg advanced
+  project_task: Schema evolution + partition evolution notes
+  assessment_task: Mock DE scenario 2
+  application_target: 4
+  german_task: A2 listening
+  german_goal: Listening
+  german_daily: Short German audio
+  german_output: Understand simple work phrases
+  hours: 20.0
+  definition_of_done: Evolution demo ready
+  goal: Operational understanding
+- week: 9
+  start: '2026-10-19'
+  end: '2026-10-25'
+  technical_focus: Spark architecture
+  project_task: Run Spark locally and inspect execution
+  assessment_task: Timed SQL mock
+  application_target: 5
+  german_task: Tech vocabulary set 2
+  german_goal: Speaking
+  german_daily: Shadowing + speaking
+  german_output: 1-minute project intro
+  hours: 20.0
+  definition_of_done: Explain driver/executor/job/stage/task
+  goal: Distributed thinking
+- week: 10
+  start: '2026-10-26'
+  end: '2026-11-01'
+  technical_focus: Spark DataFrames
+  project_task: Transform transaction dataset
+  assessment_task: Timed Python mock
+  application_target: 5
+  german_task: Speaking mini session
+  german_goal: Vocabulary
+  german_daily: Data/tech words
+  german_output: 20 technical words learned
+  hours: 20.0
+  definition_of_done: DataFrames transformations independent
+  goal: Hands-on confidence
+- week: 11
+  start: '2026-11-02'
+  end: '2026-11-08'
+  technical_focus: Spark SQL + joins
+  project_task: Customer + transaction enrichment
+  assessment_task: Mock Spark optimization
+  application_target: 5
+  german_task: A2 review
+  german_goal: Conversation
+  german_daily: Simple Q&A
+  german_output: Answer 5 interview basics
+  hours: 20.0
+  definition_of_done: Joins/windows explained
+  goal: Data processing depth
+- week: 12
+  start: '2026-11-09'
+  end: '2026-11-15'
+  technical_focus: Spark optimization + streaming
+  project_task: Streaming pipeline v1
+  assessment_task: Timed DE mock
+  application_target: 5
+  german_task: German recruiter phrases
+  german_goal: A2 review
+  german_daily: Repeat weak points
+  german_output: Short mock intro
+  hours: 20.0
+  definition_of_done: Checkpointing + late data explained
+  goal: Streaming basics
+- week: 13
+  start: '2026-11-16'
+  end: '2026-11-22'
+  technical_focus: Databricks
+  project_task: Bronze/Silver/Gold workflow
+  assessment_task: Mock system design 1
+  application_target: 6
+  german_task: A2 vocabulary set 3
+  german_goal: Job conversation
+  german_daily: Relocation and visa words
+  german_output: Explain why Germany
+  hours: 20.0
+  definition_of_done: Medallion explained
+  goal: Platform layer
+- week: 14
+  start: '2026-11-23'
+  end: '2026-11-29'
+  technical_focus: Kafka
+  project_task: Reliable producer/consumer test
+  assessment_task: Timed SQL mock
+  application_target: 6
+  german_task: Short written intro in German
+  german_goal: Email phrases
+  german_daily: Simple polite writing
+  german_output: Write short follow-up email
+  hours: 20.0
+  definition_of_done: Offsets/replay understood
+  goal: Event platform
+- week: 15
+  start: '2026-11-30'
+  end: '2026-12-06'
+  technical_focus: Airflow
+  project_task: Daily DAG + retries/backfill notes
+  assessment_task: Timed Python mock
+  application_target: 6
+  german_task: A2 speaking
+  german_goal: Interview basics
+  german_daily: Strengths and role interests
+  german_output: Speak for 90 seconds
+  hours: 20.0
+  definition_of_done: DAG runs idempotently
+  goal: Workflow operations
+- week: 16
+  start: '2026-12-07'
+  end: '2026-12-13'
+  technical_focus: dbt + modeling
+  project_task: Staging + marts + star schema
+  assessment_task: Mock modeling interview
+  application_target: 6
+  german_task: German work phrases set 2
+  german_goal: A2 speaking
+  german_daily: Consistency
+  german_output: 2-minute role summary
+  hours: 20.0
+  definition_of_done: dbt tests + grain explanation
+  goal: Business-ready data
+- week: 17
+  start: '2026-12-14'
+  end: '2026-12-20'
+  technical_focus: Terraform foundations
+  project_task: Provision S3/IAM design as code
+  assessment_task: Timed DE mock
+  application_target: 7
+  german_task: A2 review
+  german_goal: Refinement
+  german_daily: Review grammar weak points
+  german_output: Cleaner sentences
+  hours: 20.0
+  definition_of_done: Terraform basics explained
+  goal: IaC start
+- week: 18
+  start: '2026-12-21'
+  end: '2026-12-27'
+  technical_focus: Terraform modules + CI/CD
+  project_task: Reusable module + GitHub Actions
+  assessment_task: Mock platform interview
+  application_target: 7
+  german_task: Recruiter intro in German
+  german_goal: Recruiter practice
+  german_daily: Phone-style intro
+  german_output: Short spoken pitch
+  hours: 20.0
+  definition_of_done: PR checks automated
+  goal: Platform maturity
+- week: 19
+  start: '2026-12-28'
+  end: '2027-01-03'
+  technical_focus: IAM + Observability
+  project_task: Logs/metrics/alerts + least privilege
+  assessment_task: Timed SQL mock
+  application_target: 7
+  german_task: German email phrases
+  german_goal: Reading + listening
+  german_daily: Job ads + simple audio
+  german_output: Understand key terms
+  hours: 20.0
+  definition_of_done: SLI/SLO basics understood
+  goal: Operations mindset
+- week: 20
+  start: '2027-01-04'
+  end: '2027-01-10'
+  technical_focus: Docker + K8s basics
+  project_task: Containerize service + basic deployment notes
+  assessment_task: Timed Python mock
+  application_target: 7
+  german_task: A2 listening/speaking
+  german_goal: Confidence build
+  german_daily: Repeat and speak
+  german_output: Clear intro without notes
+  hours: 20.0
+  definition_of_done: Basic deployment concepts clear
+  goal: Runtime basics
+- week: 21
+  start: '2027-01-11'
+  end: '2027-01-17'
+  technical_focus: Architecture fundamentals
+  project_task: HLD + NFRs + tradeoffs
+  assessment_task: Mock system design 2
+  application_target: 8
+  german_task: German summary practice
+  german_goal: Project explanation
+  german_daily: Simple project summary
+  german_output: Explain project in basic German
+  hours: 20.0
+  definition_of_done: Can explain design decisions
+  goal: Architect bridge
+- week: 22
+  start: '2027-01-18'
+  end: '2027-01-24'
+  technical_focus: Project demo prep
+  project_task: README + architecture + 5-min demo
+  assessment_task: Timed mixed assessment
+  application_target: 8
+  german_task: A2 review
+  german_goal: Interview phrases
+  german_daily: Role and experience answers
+  german_output: 2-minute self intro
+  hours: 20.0
+  definition_of_done: Demo ready
+  goal: Show your proof
+- week: 23
+  start: '2027-01-25'
+  end: '2027-01-31'
+  technical_focus: Interview conversion
+  project_task: Refine weak spots from mocks
+  assessment_task: Recruiter + technical mock
+  application_target: 8
+  german_task: German speaking for interview
+  german_goal: Review
+  german_daily: A2 final revision
+  german_output: Ready for basic conversation
+  hours: 20.0
+  definition_of_done: Clear story and strong answers
+  goal: Offer readiness
+- week: 24
+  start: '2027-02-01'
+  end: '2027-02-07'
+  technical_focus: Application sprint
+  project_task: Portfolio cleanup + follow-ups
+  assessment_task: Final mixed assessment
+  application_target: 10
+  german_task: German intro + confidence
+  german_goal: Maintenance
+  german_daily: Keep 20-25 min/day
+  german_output: Confident basic recruiter intro
+  hours: 20.0
+  definition_of_done: Consistent application funnel
+  goal: Conversion focus
+skills:
+- skill: Python
+  target_level: Strong
+  status: In Progress
+  proof_required: Clean package + tests + logging
+  priority: Very High
+- skill: SQL
+  target_level: Strong
+  status: In Progress
+  proof_required: Advanced joins/windows/dedup/SCD
+  priority: Very High
+- skill: AWS S3
+  target_level: Strong
+  status: Planned
+  proof_required: Raw/validated/rejected/curated design
+  priority: High
+- skill: Iceberg
+  target_level: Strong
+  status: Planned
+  proof_required: Time travel + schema evolution demo
+  priority: High
+- skill: Spark
+  target_level: Strong
+  status: Planned
+  proof_required: Batch + streaming pipeline
+  priority: Very High
+- skill: Databricks
+  target_level: Good
+  status: Planned
+  proof_required: Bronze/Silver/Gold + UC notes
+  priority: High
+- skill: Kafka
+  target_level: Good
+  status: Planned
+  proof_required: Producer/consumer + replay understanding
+  priority: High
+- skill: Airflow
+  target_level: Good
+  status: Planned
+  proof_required: Working DAG + retries/backfill notes
+  priority: High
+- skill: dbt
+  target_level: Good
+  status: Planned
+  proof_required: Models + tests + marts
+  priority: Medium
+- skill: Terraform
+  target_level: Good
+  status: Planned
+  proof_required: Reusable module + state awareness
+  priority: High
+- skill: CI/CD
+  target_level: Good
+  status: Planned
+  proof_required: GitHub Actions quality gates
+  priority: High
+- skill: IAM
+  target_level: Good
+  status: Planned
+  proof_required: Least privilege design
+  priority: Medium
+- skill: Observability
+  target_level: Good
+  status: Planned
+  proof_required: Logs/metrics/alerts/SLOs
+  priority: Medium
+- skill: German
+  target_level: A2 Target
+  status: In Progress
+  proof_required: Basic recruiter + interview conversation
+  priority: Medium
+applications:
+- company: GFT Technologies
+  country: Germany
+  role: Senior Data Platform Engineer
+  notes: Target if language fits
+  next_action: Review JD + tailor CV
+- company: Choco
+  country: Germany
+  role: Senior Data Platform Engineer
+  notes: Strong stretch role
+  next_action: Apply if stack fit >=70%
+- company: Eviden / Atos
+  country: Germany
+  role: Senior Data Engineer
+  notes: Check German requirement
+  next_action: Tailor CV for Spark/Python
+- company: MY.GAMES
+  country: Remote / Europe
+  role: Lead Data Engineer
+  notes: Leadership + hands-on
+  next_action: Apply selectively
