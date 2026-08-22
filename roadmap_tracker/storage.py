@@ -14,6 +14,8 @@ from .plan import Plan, load_plan
 DEFAULT_DB_PATH = pathlib.Path.home() / ".roadmap_tracker" / "tracker.db"
 
 STATUSES = ("Not Started", "In Progress", "Done", "Blocked", "Skipped")
+PRIORITIES = ("High", "Medium", "Low")
+OPEN_STATUSES = ("Not Started", "In Progress", "Blocked")
 
 APPLICATION_FIELDS = (
     "role",
@@ -29,6 +31,15 @@ APPLICATION_FIELDS = (
     "next_action",
 )
 ASSESSMENT_FIELDS = ("day", "time_limit", "score", "weakness", "fix_action", "retake_date", "done")
+MY_TASK_FIELDS = (
+    "title",
+    "detail",
+    "track",
+    "target_date",
+    "remind_days_before",
+    "priority",
+    "status",
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
@@ -88,6 +99,19 @@ CREATE TABLE IF NOT EXISTS skills (
     proof_required TEXT DEFAULT '',
     priority TEXT DEFAULT '',
     proof_link TEXT DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS my_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    detail TEXT DEFAULT '',
+    track TEXT DEFAULT '',
+    target_date TEXT,
+    remind_days_before INTEGER NOT NULL DEFAULT 2,
+    priority TEXT NOT NULL DEFAULT 'Medium',
+    status TEXT NOT NULL DEFAULT 'Not Started',
+    created_at TEXT,
+    done_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS german_log (
@@ -322,6 +346,86 @@ class Tracker:
         cur = self.conn.execute(f"UPDATE skills SET {', '.join(sets)} WHERE skill = ?", params)
         if cur.rowcount == 0:
             raise KeyError(f"unknown skill {skill!r}")
+        self.conn.commit()
+
+    # -- my tasks (self-declared, with a target date) -------------------
+    def add_my_task(
+        self,
+        title: str,
+        target_date: dt.date | str | None = None,
+        priority: str = "Medium",
+        detail: str = "",
+        track: str = "",
+        remind_days_before: int = 2,
+    ) -> int:
+        if not title.strip():
+            raise ValueError("title is required")
+        if priority not in PRIORITIES:
+            raise ValueError(f"priority must be one of {PRIORITIES}, got {priority!r}")
+        cur = self.conn.execute(
+            """INSERT INTO my_tasks
+                   (title, detail, track, target_date, remind_days_before, priority, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                title.strip(),
+                detail,
+                track,
+                _normalise(target_date),
+                int(remind_days_before),
+                priority,
+                dt.datetime.now().isoformat(timespec="seconds"),
+            ),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def my_tasks(self, include_done: bool = True) -> list[sqlite3.Row]:
+        sql = "SELECT * FROM my_tasks"
+        if not include_done:
+            sql += f" WHERE status IN ({', '.join('?' for _ in OPEN_STATUSES)})"
+        sql += """
+            ORDER BY status IN ('Done', 'Skipped'),
+                     target_date IS NULL,
+                     target_date,
+                     CASE priority WHEN 'High' THEN 0 WHEN 'Medium' THEN 1 ELSE 2 END,
+                     id"""
+        return list(self.conn.execute(sql, () if include_done else OPEN_STATUSES))
+
+    def my_task(self, task_id: int) -> sqlite3.Row:
+        row = self.conn.execute("SELECT * FROM my_tasks WHERE id = ?", (task_id,)).fetchone()
+        if row is None:
+            raise KeyError(f"no personal task with id {task_id}")
+        return row
+
+    def update_my_task(self, task_id: int, **fields: Any) -> sqlite3.Row:
+        fields = {k: v for k, v in fields.items() if v is not None}
+        if not fields:
+            raise ValueError("nothing to update")
+        _check_fields(fields, MY_TASK_FIELDS, "personal task")
+        status = fields.get("status")
+        if status is not None and status not in STATUSES:
+            raise ValueError(f"status must be one of {STATUSES}, got {status!r}")
+        priority = fields.get("priority")
+        if priority is not None and priority not in PRIORITIES:
+            raise ValueError(f"priority must be one of {PRIORITIES}, got {priority!r}")
+        if status is not None:
+            # closing a task stamps it, reopening one clears the stamp
+            fields["done_at"] = dt.datetime.now().isoformat(timespec="seconds") if status == "Done" else ""
+        sets = ", ".join(f"{k} = ?" for k in fields)
+        params = [_normalise(v) for v in fields.values()] + [task_id]
+        cur = self.conn.execute(f"UPDATE my_tasks SET {sets} WHERE id = ?", params)
+        if cur.rowcount == 0:
+            raise KeyError(f"no personal task with id {task_id}")
+        self.conn.commit()
+        return self.my_task(task_id)
+
+    def complete_my_task(self, task_id: int) -> sqlite3.Row:
+        return self.update_my_task(task_id, status="Done")
+
+    def delete_my_task(self, task_id: int) -> None:
+        cur = self.conn.execute("DELETE FROM my_tasks WHERE id = ?", (task_id,))
+        if cur.rowcount == 0:
+            raise KeyError(f"no personal task with id {task_id}")
         self.conn.commit()
 
     # -- german --------------------------------------------------------

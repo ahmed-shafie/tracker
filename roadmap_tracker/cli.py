@@ -10,7 +10,7 @@ import sys
 from . import metrics, reports
 from .plan import TRACKS, load_plan
 from .reminders import format_reminders, reminders, to_ics
-from .storage import DEFAULT_DB_PATH, STATUSES, Tracker
+from .storage import DEFAULT_DB_PATH, PRIORITIES, STATUSES, Tracker
 
 
 def _date(value: str) -> dt.date:
@@ -40,6 +40,38 @@ def build_parser() -> argparse.ArgumentParser:
     done.add_argument("--status", choices=STATUSES)
     done.add_argument("--progress", type=int)
     done.add_argument("--notes")
+
+    todo = sub.add_parser("todo", help="Your own tasks with a target date and reminders")
+    todo_sub = todo.add_subparsers(dest="todo_command", required=True)
+
+    todo_add = todo_sub.add_parser("add", help="Add a task with a target date")
+    todo_add.add_argument("title")
+    todo_add.add_argument("--due", type=_date, default=None, help="Target date (YYYY-MM-DD)")
+    todo_add.add_argument("--priority", choices=PRIORITIES, default="Medium")
+    todo_add.add_argument("--detail", default="")
+    todo_add.add_argument("--track", default="")
+    todo_add.add_argument(
+        "--remind-days", type=int, default=2, help="Start reminding this many days before the target"
+    )
+
+    todo_list = todo_sub.add_parser("list", help="List your tasks")
+    todo_list.add_argument("--all", action="store_true", help="Include finished tasks")
+
+    todo_done = todo_sub.add_parser("done", help="Mark one of your tasks as done")
+    todo_done.add_argument("task_id", type=int)
+
+    todo_edit = todo_sub.add_parser("edit", help="Change a task's date, priority, status or text")
+    todo_edit.add_argument("task_id", type=int)
+    todo_edit.add_argument("--title")
+    todo_edit.add_argument("--due", type=_date)
+    todo_edit.add_argument("--priority", choices=PRIORITIES)
+    todo_edit.add_argument("--status", choices=STATUSES)
+    todo_edit.add_argument("--detail")
+    todo_edit.add_argument("--track")
+    todo_edit.add_argument("--remind-days", type=int)
+
+    todo_rm = todo_sub.add_parser("rm", help="Delete one of your tasks")
+    todo_rm.add_argument("task_id", type=int)
 
     log = sub.add_parser("log", help="Log hours against a track")
     log.add_argument("track", choices=TRACKS)
@@ -134,6 +166,50 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "update":
             row = tracker.update_task(args.week, args.track, args.status, args.progress, args.notes)
             print(f"W{row['week']} {row['track']}: {row['status']} ({row['progress']}%)")
+
+        elif args.command == "todo":
+            if args.todo_command == "add":
+                task_id = tracker.add_my_task(
+                    args.title,
+                    target_date=args.due,
+                    priority=args.priority,
+                    detail=args.detail,
+                    track=args.track,
+                    remind_days_before=args.remind_days,
+                )
+                due = args.due.isoformat() if args.due else "no target date"
+                print(f"Task #{task_id} added — due {due} [{args.priority}]")
+            elif args.todo_command == "list":
+                rows = tracker.my_tasks(include_done=args.all)
+                if not rows:
+                    print("No tasks yet — add one with: roadmap todo add \"...\" --due YYYY-MM-DD")
+                for row in rows:
+                    due = row["target_date"] or "          "
+                    late = ""
+                    if row["target_date"] and row["status"] not in ("Done", "Skipped"):
+                        days = (dt.date.fromisoformat(row["target_date"]) - today).days
+                        late = f" ({abs(days)}d late)" if days < 0 else f" (in {days}d)"
+                    print(f"#{row['id']:<3} {due} {row['priority']:<6} "
+                          f"[{row['status']:<11}] {row['title']}{late}")
+            elif args.todo_command == "done":
+                row = tracker.complete_my_task(args.task_id)
+                print(f"Task #{row['id']} done — {row['title']}")
+            elif args.todo_command == "edit":
+                row = tracker.update_my_task(
+                    args.task_id,
+                    title=args.title,
+                    target_date=args.due,
+                    priority=args.priority,
+                    status=args.status,
+                    detail=args.detail,
+                    track=args.track,
+                    remind_days_before=args.remind_days,
+                )
+                print(f"Task #{row['id']}: {row['status']} · due {row['target_date'] or 'none'} "
+                      f"[{row['priority']}]")
+            else:
+                tracker.delete_my_task(args.task_id)
+                print(f"Task #{args.task_id} deleted")
 
         elif args.command == "log":
             tracker.log_time(args.track, args.hours, args.day or today, args.note)

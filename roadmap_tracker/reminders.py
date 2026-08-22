@@ -71,6 +71,52 @@ def _task_reminders(tracker: Tracker, today: dt.date) -> list[Reminder]:
     return out
 
 
+def _my_task_reminders(tracker: Tracker, today: dt.date) -> list[Reminder]:
+    """Reminders for the tasks the user declared themselves, driven by their target date."""
+    out: list[Reminder] = []
+    for row in tracker.my_tasks(include_done=False):
+        title = f"My task #{row['id']}: {row['title']}"
+        detail = row["detail"] or ""
+        if not row["target_date"]:
+            out.append(
+                Reminder(
+                    kind="my-task-no-date",
+                    priority="Low",
+                    due=None,
+                    title=title,
+                    detail=detail or "No target date set — give it one",
+                    reference=today,
+                )
+            )
+            continue
+        due = dt.date.fromisoformat(row["target_date"])
+        days_left = (due - today).days
+        if days_left < 0:
+            out.append(
+                Reminder(
+                    kind="my-task-overdue",
+                    priority="High",
+                    due=due,
+                    title=title,
+                    detail=f"{abs(days_left)} day(s) late ({row['status']}) — {detail}".strip(" —"),
+                    reference=today,
+                )
+            )
+        elif days_left <= max(0, int(row["remind_days_before"])):
+            out.append(
+                Reminder(
+                    kind="my-task-due",
+                    priority="High" if days_left == 0 or row["priority"] == "High" else "Medium",
+                    due=due,
+                    title=title,
+                    detail=("Due today" if days_left == 0 else f"Due in {days_left} day(s)")
+                    + (f" — {detail}" if detail else ""),
+                    reference=today,
+                )
+            )
+    return out
+
+
 def _application_reminders(tracker: Tracker, today: dt.date) -> list[Reminder]:
     plan = tracker.plan
     current = plan.current_week(today)
@@ -171,6 +217,7 @@ def reminders(
     today = today or dt.date.today()
     items = (
         _task_reminders(tracker, today)
+        + _my_task_reminders(tracker, today)
         + _application_reminders(tracker, today)
         + _assessment_reminders(tracker, today)
         + _german_reminders(tracker, today)
@@ -241,6 +288,14 @@ def to_ics(tracker: Tracker, today: dt.date | None = None) -> str:
             f"W{week.week} review — {week.goal}",
             f"Definition of done: {week.definition_of_done}\nRun: roadmap report week {week.week}",
         )
+
+    for row in tracker.my_tasks(include_done=False):
+        if row["target_date"]:
+            event(
+                dt.date.fromisoformat(row["target_date"]),
+                f"[{row['priority']}] My task: {row['title']}",
+                f"{row['detail'] or ''}\nStatus: {row['status']}",
+            )
 
     for item in reminders(tracker, today, include_upcoming=False):
         if item.due:

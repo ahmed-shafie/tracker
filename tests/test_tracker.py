@@ -178,3 +178,50 @@ def test_skills_seeded_and_updatable(tracker: Tracker):
     assert row["status"] == "In Progress"
     with pytest.raises(KeyError):
         tracker.update_skill("Rust", status="Planned")
+
+
+def test_my_tasks_lifecycle_and_ordering(tracker: Tracker):
+    today = dt.date(2026, 9, 10)
+    late = tracker.add_my_task("Finish Iceberg lab", today - dt.timedelta(days=2), priority="High")
+    soon = tracker.add_my_task("Update CV", today + dt.timedelta(days=1))
+    undated = tracker.add_my_task("Read Databricks docs")
+
+    assert [row["id"] for row in tracker.my_tasks(include_done=False)] == [late, soon, undated]
+
+    row = tracker.update_my_task(soon, status="In Progress", priority="High")
+    assert (row["status"], row["priority"]) == ("In Progress", "High")
+
+    done = tracker.complete_my_task(late)
+    assert done["status"] == "Done" and done["done_at"]
+    assert [r["id"] for r in tracker.my_tasks(include_done=False)] == [soon, undated]
+    assert [r["id"] for r in tracker.my_tasks()][-1] == late  # closed tasks sort last
+
+    tracker.delete_my_task(undated)
+    assert [r["id"] for r in tracker.my_tasks()] == [soon, late]
+    with pytest.raises(KeyError):
+        tracker.delete_my_task(undated)
+    with pytest.raises(ValueError):
+        tracker.add_my_task("bad priority", today, priority="Urgent")
+
+
+def test_my_task_reminders_follow_the_target_date(tracker: Tracker):
+    today = dt.date(2026, 9, 10)
+    tracker.add_my_task("Overdue task", today - dt.timedelta(days=3))
+    tracker.add_my_task("Due today", today)
+    far = tracker.add_my_task("Far away", today + dt.timedelta(days=10), remind_days_before=2)
+    tracker.add_my_task("No date")
+
+    items = reminders(tracker, today)
+    kinds = {i.kind for i in items}
+    assert {"my-task-overdue", "my-task-due", "my-task-no-date"} <= kinds
+    overdue = [i for i in items if i.kind == "my-task-overdue"][0]
+    assert overdue.priority == "High" and overdue.is_overdue
+    assert not any("Far away" in i.title for i in items)  # outside its reminder window
+
+    # inside the window it starts nagging, and a closed task never does
+    assert any("Far away" in i.title for i in reminders(tracker, today + dt.timedelta(days=9)))
+    tracker.complete_my_task(far)
+    assert not any("Far away" in i.title for i in reminders(tracker, today + dt.timedelta(days=9)))
+
+    assert "My task" in reports.status_report(tracker, today)
+    assert "My task: Due today" in to_ics(tracker, today)
