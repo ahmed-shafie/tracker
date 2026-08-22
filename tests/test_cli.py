@@ -38,3 +38,18 @@ def test_report_written_to_file(capsys, tmp_path):
     target = tmp_path / "out" / "status.md"
     run(capsys, tmp_path, "report", "status", "--out", str(target))
     assert "Roadmap status" in target.read_text()
+
+
+def test_todo_flow(capsys, tmp_path):
+    assert "Task #1 added — due 2026-09-20 [High]" in run(
+        capsys, tmp_path, "todo", "add", "Finish CV", "--due", "2026-09-20", "--priority", "High"
+    )
+    run(capsys, tmp_path, "todo", "add", "Overdue thing", "--due", "2026-09-01")
+    listing = run(capsys, tmp_path, "todo", "list")
+    assert "#1" in listing and "in 12d" in listing and "7d late" in listing
+    assert "[High]" in run(capsys, tmp_path, "todo", "edit", "1", "--status", "In Progress")
+    assert "My task #2" in run(capsys, tmp_path, "remind")
+    assert "Task #2 done" in run(capsys, tmp_path, "todo", "done", "2")
+    assert "Overdue thing" not in run(capsys, tmp_path, "todo", "list")
+    assert "Overdue thing" in run(capsys, tmp_path, "todo", "list", "--all")
+    assert "Task #1 deleted" in run(capsys, tmp_path, "todo", "rm", "1")

@@ -10,6 +10,8 @@ What it gives you:
 - **Roadmap** — 6 phases / 24 weeks, imported exactly as planned (technical, project, assessment,
   application and German tracks per week).
 - **Task tracking** — 5 tasks per week (120 total) with status, progress %, notes and definition of done.
+- **My tasks** — your own tasks (outside the plan) with a target date, priority and status; each one
+  reminds you from `remind_days_before` until it is done, and lands in the calendar export.
 - **Job tracking** — application funnel (applied → recruiter screen → technical → final → offer) with
   weekly application targets.
 - **Reminders** — what's due this week, what slipped, application follow-ups after 7 silent days,
@@ -31,6 +33,10 @@ roadmap status                      # progress vs schedule, phase breakdown, fun
 roadmap week                        # current week's tasks (or: roadmap week 7)
 roadmap update 3 technical --status Done
 roadmap update 3 project --progress 60 --notes "validator done, logs pending"
+roadmap todo add "Rebuild CV" --due 2026-09-20 --priority High --remind-days 3
+roadmap todo list                   # open tasks with days left / days late (--all includes done)
+roadmap todo edit 1 --status "In Progress" --due 2026-09-25
+roadmap todo done 1                 # or: roadmap todo rm 1
 roadmap log technical 2.5           # log hours
 roadmap german 30 --activity "A1 basics"
 roadmap apply "Choco" --role "Senior Data Platform Engineer" --country Germany
@@ -56,8 +62,9 @@ accepts `--today YYYY-MM-DD`, which is handy for reviewing a past week.
 make dashboard        # streamlit run roadmap_tracker/app.py
 ```
 
-Tabs: this week (update tasks, log hours/German), reminders (+ `.ics` download), roadmap, applications,
-assessments, German track, skills and reports.
+Tabs: this week (update tasks, log hours/German), my tasks (add/edit/close your own tasks with target
+dates), reminders (+ `.ics` download), roadmap, applications, assessments, German track, skills and
+reports.
 
 ## Reminders on a schedule
 

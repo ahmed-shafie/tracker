@@ -14,6 +14,15 @@ def _bar(percent: float, width: int = 20) -> str:
     return "█" * filled + "·" * (width - filled)
 
 
+def _due_label(target_date: str | None, today: dt.date) -> str:
+    if not target_date:
+        return "no date"
+    days = (dt.date.fromisoformat(target_date) - today).days
+    if days < 0:
+        return f"{abs(days)}d late"
+    return "today" if days == 0 else f"{days}d"
+
+
 def _table(header: list[str], rows: list[list[str]]) -> str:
     lines = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
     lines += ["| " + " | ".join(row) + " |" for row in rows]
@@ -101,6 +110,17 @@ def status_report(tracker: Tracker, today: dt.date | None = None) -> str:
         ]
         for w in weeks
     ]
+    my_task_rows = [
+        [
+            f"#{row['id']}",
+            row["title"],
+            row["target_date"] or "—",
+            row["priority"],
+            row["status"],
+            _due_label(row["target_date"], today),
+        ]
+        for row in tracker.my_tasks(include_done=False)
+    ] or [["—", "No personal tasks open", "—", "—", "—", "—"]]
     skill_rows = [
         [row["skill"], row["target_level"], row["status"], row["priority"], row["proof_link"] or ""]
         for row in tracker.skills()
@@ -131,6 +151,9 @@ _As of {today.isoformat()} · week {overall.current_week}/{overall.weeks_total}_
         f"{overall.conversion_rate:.0f}%",
     ]],
 )}
+
+## My tasks (open)
+{_table(["ID", "Task", "Target date", "Priority", "Status", "Due in"], my_task_rows)}
 
 ## Phases
 {_table(["Phase", "Weeks", "Focus", "Progress", "Weeks done", "Deliverable"], phase_rows)}

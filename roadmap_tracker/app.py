@@ -10,7 +10,7 @@ import streamlit as st
 from roadmap_tracker import metrics, reports
 from roadmap_tracker.plan import TRACKS
 from roadmap_tracker.reminders import reminders, to_ics
-from roadmap_tracker.storage import STATUSES, Tracker
+from roadmap_tracker.storage import PRIORITIES, STATUSES, Tracker
 
 
 @st.cache_resource
@@ -39,11 +39,24 @@ def main() -> None:
         text=f"{overall.health} — expected {overall.expected_progress}%",
     )
 
-    tabs = st.tabs(
-        ["This week", "Reminders", "Roadmap", "Applications", "Assessments", "German", "Skills", "Reports"]
+    open_my_tasks = tracker.my_tasks(include_done=False)
+    tab_week, tab_mine, tab_reminders, tab_roadmap, tab_apps, tab_assess, tab_de, tab_skills, tab_reports = (
+        st.tabs(
+            [
+                "This week",
+                f"My tasks ({len(open_my_tasks)})",
+                "Reminders",
+                "Roadmap",
+                "Applications",
+                "Assessments",
+                "German",
+                "Skills",
+                "Reports",
+            ]
+        )
     )
 
-    with tabs[0]:
+    with tab_week:
         number = st.number_input(
             "Week", min_value=1, max_value=len(plan.weeks), value=overall.current_week, step=1
         )
@@ -92,7 +105,88 @@ def main() -> None:
                 st.success(f"Logged {minutes} min")
                 st.rerun()
 
-    with tabs[1]:
+    with tab_mine:
+        st.subheader("Add a task")
+        with st.form("new_my_task", clear_on_submit=True):
+            c1, c2, c3 = st.columns([3, 1, 1])
+            title = c1.text_input("Task")
+            due = c2.date_input("Target date", value=today + dt.timedelta(days=7))
+            priority = c3.selectbox("Priority", PRIORITIES, index=1)
+            detail = st.text_input("Detail (optional)")
+            c4, c5 = st.columns(2)
+            track = c4.selectbox("Track (optional)", ["", *TRACKS])
+            remind_days = c5.number_input("Remind days before", 0, 30, 2, 1)
+            if st.form_submit_button("Add task"):
+                if not title.strip():
+                    st.warning("Give the task a title")
+                else:
+                    tracker.add_my_task(
+                        title,
+                        target_date=due,
+                        priority=priority,
+                        detail=detail,
+                        track=track,
+                        remind_days_before=int(remind_days),
+                    )
+                    st.rerun()
+
+        st.subheader("Open tasks")
+        if not open_my_tasks:
+            st.info("No open tasks. Add one above and it will show up in Reminders and the calendar.")
+        for row in open_my_tasks:
+            due_date = dt.date.fromisoformat(row["target_date"]) if row["target_date"] else None
+            days_left = (due_date - today).days if due_date else None
+            if days_left is None:
+                when = "no target date"
+            elif days_left < 0:
+                when = f"{abs(days_left)} day(s) late"
+            elif days_left == 0:
+                when = "due today"
+            else:
+                when = f"due in {days_left} day(s)"
+            label = f"#{row['id']} · {row['title']} — {when} [{row['priority']}, {row['status']}]"
+            with st.expander(label, expanded=days_left is not None and days_left <= 0):
+                if row["detail"]:
+                    st.caption(row["detail"])
+                e1, e2, e3 = st.columns(3)
+                new_status = e1.selectbox(
+                    "Status", STATUSES, index=STATUSES.index(row["status"]), key=f"ms{row['id']}"
+                )
+                new_due = e2.date_input("Target date", value=due_date or today, key=f"md{row['id']}")
+                new_priority = e3.selectbox(
+                    "Priority",
+                    PRIORITIES,
+                    index=PRIORITIES.index(row["priority"]),
+                    key=f"mp{row['id']}",
+                )
+                b1, b2, b3 = st.columns(3)
+                if b1.button("Save", key=f"msave{row['id']}"):
+                    tracker.update_my_task(
+                        int(row["id"]),
+                        status=new_status,
+                        target_date=new_due,
+                        priority=new_priority,
+                    )
+                    st.rerun()
+                if b2.button("Mark done", key=f"mdone{row['id']}"):
+                    tracker.complete_my_task(int(row["id"]))
+                    st.rerun()
+                if b3.button("Delete", key=f"mdel{row['id']}"):
+                    tracker.delete_my_task(int(row["id"]))
+                    st.rerun()
+
+        finished = [r for r in tracker.my_tasks() if r["status"] in ("Done", "Skipped")]
+        if finished:
+            with st.expander(f"Finished ({len(finished)})"):
+                st.dataframe(
+                    pd.DataFrame([dict(r) for r in finished])[
+                        ["id", "title", "target_date", "priority", "status", "done_at"]
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+    with tab_reminders:
         items = reminders(tracker, today)
         if not items:
             st.success("Nothing due — you are clear for today.")
@@ -107,7 +201,7 @@ def main() -> None:
                 st.info(line + due)
         st.download_button("Download calendar (.ics)", to_ics(tracker, today), "roadmap.ics", "text/calendar")
 
-    with tabs[2]:
+    with tab_roadmap:
         st.dataframe(
             pd.DataFrame([p.__dict__ for p in metrics.phase_progress(tracker)]),
             use_container_width=True,
@@ -131,7 +225,7 @@ def main() -> None:
         st.dataframe(weeks_df, use_container_width=True, hide_index=True)
         st.bar_chart(weeks_df.set_index("week")["progress"])
 
-    with tabs[3]:
+    with tab_apps:
         with st.form("new_app"):
             st.write("Log an application")
             company = st.text_input("Company")
@@ -156,7 +250,7 @@ def main() -> None:
                 st.success("Updated")
                 st.rerun()
 
-    with tabs[4]:
+    with tab_assess:
         with st.form("new_assessment"):
             kind = st.text_input("Type", "SQL mock")
             topic = st.text_input("Topic")
@@ -181,7 +275,7 @@ def main() -> None:
         if not assessments.empty:
             st.dataframe(assessments, use_container_width=True, hide_index=True)
 
-    with tabs[5]:
+    with tab_de:
         german_df = pd.DataFrame(
             [
                 {
@@ -196,7 +290,7 @@ def main() -> None:
         )
         st.dataframe(german_df, use_container_width=True, hide_index=True)
 
-    with tabs[6]:
+    with tab_skills:
         skills = pd.DataFrame([dict(row) for row in tracker.skills()])
         st.dataframe(skills, use_container_width=True, hide_index=True)
         skill = st.selectbox("Skill", skills["skill"])
@@ -207,7 +301,7 @@ def main() -> None:
             st.success("Updated")
             st.rerun()
 
-    with tabs[7]:
+    with tab_reports:
         kind = st.radio("Report", ["Status", "This week", "Roadmap"], horizontal=True)
         if kind == "Status":
             text = reports.status_report(tracker, today)
