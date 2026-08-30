@@ -1,0 +1,7 @@
+node_modules/
+.next/
+dist/
+tsconfig.tsbuildinfo
+__pycache__/
+.sites-runtime/
+tsconfig.tsbuildinfo
